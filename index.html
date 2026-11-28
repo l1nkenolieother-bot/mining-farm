@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0b0e14">
+    <title>V3ntoy Mining Farm</title>
+    <!-- Подключение Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Главный контейнер приложения -->
+    <div id="app">
+        
+        <!-- ===== ШАПКА: баланс, хешрейт, температура ===== -->
+        <header class="header">
+            <div class="header-row">
+                <div class="balance-box">
+                    <div class="balance-label">💵 USD</div>
+                    <div class="balance-value" id="usdBalance">$0.00</div>
+                </div>
+                <div class="balance-box">
+                    <div class="balance-label">🪙 <span id="coinSymbol">BTC</span></div>
+                    <div class="balance-value" id="coinBalance">0.00000000</div>
+                </div>
+            </div>
+            <div class="header-row stats-row">
+                <div class="stat-item">
+                    <div class="stat-label">⚡ Хешрейт</div>
+                    <div class="stat-value" id="hashrate">0 MH/s</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">🌡️ Температура</div>
+                    <div class="stat-value temp-value" id="tempValue">35°C</div>
+                </div>
+            </div>
+            <!-- Шкала температуры -->
+            <div class="temp-bar-container">
+                <div class="temp-bar-fill" id="tempBarFill"></div>
+            </div>
+        </header>
+
+        <!-- ===== ОСНОВНОЙ КОНТЕНТ: 4 вкладки ===== -->
+        <main class="main-content">
+            
+            <!-- ВКЛАДКА 1: ФЕРМА -->
+            <section class="tab-content active" id="tab-farm">
+                <div class="farm-slots" id="farmSlots">
+                    <!-- Слоты видеокарт генерируются через JS -->
+                    <div class="empty-slot">
+                        <div class="empty-slot-icon">🔲</div>
+                        <div class="empty-slot-text">Пустой слот</div>
+                    </div>
+                </div>
+
+                <!-- Кнопка разгона / клика -->
+                <button class="mine-button" id="mineBtn">
+                    <div class="mine-button-inner">
+                        <div class="mine-icon">⛏️</div>
+                        <div class="mine-text">РАЗГОН</div>
+                        <div class="mine-subtext">Тапни для бонуса</div>
+                    </div>
+                </button>
+
+                <!-- Кнопка охлаждения -->
+                <button class="cool-button" id="coolBtn">
+                    <span>❄️</span>
+                    <span>ОХЛАДИТЬ</span>
+                </button>
+            </section>
+
+            <!-- ВКЛАДКА 2: МАГАЗИН -->
+            <section class="tab-content" id="tab-shop">
+                <h2 class="section-title">🖥️ Видеокарты</h2>
+                <div class="shop-list" id="gpuShop">
+                    <!-- Генерируется через JS -->
+                </div>
+
+                <h2 class="section-title">🔧 Улучшения</h2>
+                <div class="shop-list" id="upgradeShop">
+                    <!-- Генерируется через JS -->
+                </div>
+            </section>
+
+            <!-- ВКЛАДКА 3: БИРЖА -->
+            <section class="tab-content" id="tab-exchange">
+                <h2 class="section-title">💱 Выбор монеты</h2>
+                <div class="coin-selector" id="coinSelector">
+                    <!-- Генерируется через JS -->
+                </div>
+
+                <div class="exchange-card">
+                    <div class="exchange-header">
+                        <div class="exchange-coin-name" id="exchangeCoinName">Bitcoin</div>
+                        <div class="exchange-rate" id="exchangeRate">$0.00</div>
+                        <div class="exchange-change" id="exchangeChange">0.00%</div>
+                    </div>
+                    <!-- График курса -->
+                    <canvas id="priceChart" class="price-chart"></canvas>
+                    <div class="exchange-info">
+                        <div class="exchange-info-row">
+                            <span>Намайнено:</span>
+                            <span id="minedAmount">0.00000000</span>
+                        </div>
+                        <div class="exchange-info-row">
+                            <span>Стоимость:</span>
+                            <span id="minedValue">$0.00</span>
+                        </div>
+                    </div>
+                    <button class="sell-button" id="sellBtn">
+                        💰 ПРОДАТЬ ВСЁ
+                    </button>
+                </div>
+            </section>
+
+            <!-- ВКЛАДКА 4: НАСТРОЙКИ -->
+            <section class="tab-content" id="tab-settings">
+                <h2 class="section-title">⚙️ Настройки</h2>
+                
+                <div class="settings-card">
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-name">🎬 Анимации</div>
+                            <div class="setting-desc">Энергосберегающий режим</div>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" id="toggleAnimations" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-name">📳 Вибрация</div>
+                            <div class="setting-desc">Haptic Feedback</div>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" id="toggleVibration" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <h2 class="section-title">📊 Статистика</h2>
+                <div class="stats-card">
+                    <div class="stat-row">
+                        <span>💰 Всего заработано:</span>
+                        <span id="statTotalEarned">$0.00</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>👆 Всего кликов:</span>
+                        <span id="statTotalClicks">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>⏱️ Время в игре:</span>
+                        <span id="statPlayTime">0ч 0м</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>🖥️ Видеокарт:</span>
+                        <span id="statGpuCount">0</span>
+                    </div>
+                </div>
+
+                <button class="reset-button" id="resetBtn">
+                    🗑️ СБРОСИТЬ ПРОГРЕСС
+                </button>
+            </section>
+
+        </main>
+
+        <!-- ===== НИЖНЯЯ НАВИГАЦИЯ (ТАБ-БАР) ===== -->
+        <nav class="tab-bar">
+            <button class="tab-btn active" data-tab="farm">
+                <div class="tab-icon">🏭</div>
+                <div class="tab-label">Ферма</div>
+            </button>
+            <button class="tab-btn" data-tab="shop">
+                <div class="tab-icon">🛒</div>
+                <div class="tab-label">Магазин</div>
+            </button>
+            <button class="tab-btn" data-tab="exchange">
+                <div class="tab-icon">📈</div>
+                <div class="tab-label">Биржа</div>
+            </button>
+            <button class="tab-btn" data-tab="settings">
+                <div class="tab-icon">⚙️</div>
+                <div class="tab-label">Настройки</div>
+            </button>
+        </nav>
+
+        <!-- ===== МОДАЛЬНОЕ ОКНО: ОФФЛАЙН-ДОХОД ===== -->
+        <div class="modal-overlay" id="offlineModal">
+            <div class="modal">
+                <div class="modal-icon">🌙</div>
+                <h2 class="modal-title">С возвращением!</h2>
+                <p class="modal-text">Пока тебя не было, ферма работала:</p>
+                <div class="modal-time" id="offlineTime">0ч 0м</div>
+                <div class="modal-reward">
+                    <div class="modal-reward-label">Ты заработал:</div>
+                    <div class="modal-reward-value" id="offlineReward">$0.00</div>
+                </div>
+                <button class="modal-btn" id="offlineClaimBtn">ЗАБРАТЬ</button>
+            </div>
+        </div>
+
+        <!-- ===== МОДАЛЬНОЕ ОКНО: ПОДТВЕРЖДЕНИЕ СБРОСА ===== -->
+        <div class="modal-overlay" id="resetModal">
+            <div class="modal">
+                <div class="modal-icon">⚠️</div>
+                <h2 class="modal-title">Сбросить прогресс?</h2>
+                <p class="modal-text">Весь прогресс будет удалён безвозвратно!</p>
+                <div class="modal-buttons">
+                    <button class="modal-btn cancel" id="resetCancelBtn">ОТМЕНА</button>
+                    <button class="modal-btn danger" id="resetConfirmBtn">СБРОСИТЬ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Контейнер для плавающих цифр -->
+        <div id="floatingNumbers"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
