@@ -1,18 +1,34 @@
 /* ============================================
-   TELEGRAM MINI APP: МАЙНИНГ ФЕРМА (HARDCORE LOCAL)
+   TELEGRAM MINI APP: МАЙНИНГ ФЕРМА (BALANCED LOCAL)
    ============================================ */
 
 const tg = window.Telegram.WebApp;
 tg.expand();
 tg.ready();
 
-// === ЗВУКИ И МУЗЫКА ===
+// === ЗВУКИ И МУЗЫКА (Исправленный автозапуск) ===
 let audioCtx = null;
+let bgMusic = null;
+
 function initAudio() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const bgMusic = document.getElementById('bgMusic');
-    if (bgMusic && bgMusic.paused) { bgMusic.volume = 0.15; bgMusic.play().catch(() => {}); }
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+    
+    // Создаем музыку только при первом взаимодействии пользователя
+    if (!bgMusic) {
+        bgMusic = new Audio('https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c91e3327.mp3?filename=cyberpunk-city-114778.mp3');
+        bgMusic.loop = true;
+        bgMusic.volume = 0.15;
+    }
+    
+    // Пытаемся запустить, если стоит на паузе
+    if (bgMusic.paused) {
+        bgMusic.play().catch(e => console.log('Музыка заблокирована браузером:', e));
+    }
 }
 
 function playTone(freq, dur, type='sine', vol=0.3) {
@@ -42,35 +58,35 @@ function soundCool() {
     osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.3);
 }
 
-// === КАТАЛОГИ (ЖЕСТКИЙ БАЛАНС) ===
+// === КАТАЛОГИ (НОРМАЛЬНЫЙ БАЛАНС) ===
 const NVIDIA_GPUS = [
-    { id: 'gtx1060', name: 'GTX 1060 6GB', brand: 'NVIDIA', icon: '🟢', price: 100, hashrate: 0.1, heat: 2, power: 120 },
-    { id: 'rtx3060', name: 'RTX 3060 12GB', brand: 'NVIDIA', icon: '🟢', price: 800, hashrate: 0.5, heat: 4, power: 170 },
-    { id: 'rtx4070', name: 'RTX 4070', brand: 'NVIDIA', icon: '🟢', price: 5000, hashrate: 2.5, heat: 8, power: 200 },
-    { id: 'rtx4090', name: 'RTX 4090', brand: 'NVIDIA', icon: '🟢', price: 35000, hashrate: 15, heat: 20, power: 450 },
-    { id: 'h100', name: 'NVIDIA H100', brand: 'NVIDIA', icon: '🟡', price: 250000, hashrate: 100, heat: 50, power: 700 }
+    { id: 'gtx1060', name: 'GTX 1060 6GB', brand: 'NVIDIA', icon: '🟢', price: 150, hashrate: 0.2, heat: 2, power: 120 },
+    { id: 'rtx3060', name: 'RTX 3060 12GB', brand: 'NVIDIA', icon: '🟢', price: 1200, hashrate: 1.0, heat: 4, power: 170 },
+    { id: 'rtx4070', name: 'RTX 4070', brand: 'NVIDIA', icon: '🟢', price: 7500, hashrate: 5.0, heat: 8, power: 200 },
+    { id: 'rtx4090', name: 'RTX 4090', brand: 'NVIDIA', icon: '🟢', price: 50000, hashrate: 30, heat: 20, power: 450 },
+    { id: 'h100', name: 'NVIDIA H100', brand: 'NVIDIA', icon: '🟡', price: 400000, hashrate: 200, heat: 50, power: 700 }
 ];
 
 const AMD_GPUS = [
-    { id: 'rx580', name: 'RX 580 8GB', brand: 'AMD', icon: '🔴', price: 80, hashrate: 0.08, heat: 3, power: 185 },
-    { id: 'rx7900xtx', name: 'RX 7900 XTX', brand: 'AMD', icon: '🔴', price: 28000, hashrate: 12, heat: 18, power: 355 }
+    { id: 'rx580', name: 'RX 580 8GB', brand: 'AMD', icon: '🔴', price: 120, hashrate: 0.15, heat: 3, power: 185 },
+    { id: 'rx7900xtx', name: 'RX 7900 XTX', brand: 'AMD', icon: '🔴', price: 40000, hashrate: 25, heat: 18, power: 355 }
 ];
 
 const PSU_CATALOG = [
-    { id: 'psu_650', name: '650W Bronze', brand: 'DeepCool', icon: '🔌', price: 80, power: 650, efficiency: 2, desc: 'Базовый' },
-    { id: 'psu_850', name: '850W Gold', brand: 'Corsair', icon: '🔌', price: 200, power: 850, efficiency: 5, desc: 'Средний' },
-    { id: 'psu_1200', name: '1200W Platinum', brand: 'Seasonic', icon: '🔌', price: 600, power: 1200, efficiency: 8, desc: 'Мощный' },
-    { id: 'psu_1600', name: '1600W Titanium', brand: 'be quiet!', icon: '🔌', price: 1500, power: 1600, efficiency: 12, desc: 'Эндгейм' }
+    { id: 'psu_650', name: '650W Bronze', brand: 'DeepCool', icon: '🔌', price: 100, power: 650, efficiency: 3, desc: 'Базовый' },
+    { id: 'psu_850', name: '850W Gold', brand: 'Corsair', icon: '🔌', price: 250, power: 850, efficiency: 6, desc: 'Средний' },
+    { id: 'psu_1200', name: '1200W Platinum', brand: 'Seasonic', icon: '🔌', price: 800, power: 1200, efficiency: 10, desc: 'Мощный' },
+    { id: 'psu_1600', name: '1600W Titanium', brand: 'be quiet!', icon: '🔌', price: 2000, power: 1600, efficiency: 15, desc: 'Эндгейм' }
 ];
 
 const COOLER_CATALOG = [
-    { id: 'cooler_air', name: 'Башня Air', brand: 'Arctic', icon: '❄️', price: 50, cooling: 10, desc: 'Воздух' },
-    { id: 'cooler_aio240', name: 'AIO 240mm', brand: 'NZXT', icon: '💧', price: 200, cooling: 25, desc: 'Вода 240' },
-    { id: 'cooler_aio360', name: 'AIO 360mm', brand: 'Corsair', icon: '💧', price: 400, cooling: 40, desc: 'Вода 360' }
+    { id: 'cooler_air', name: 'Башня Air', brand: 'Arctic', icon: '❄️', price: 60, cooling: 12, desc: 'Воздух' },
+    { id: 'cooler_aio240', name: 'AIO 240mm', brand: 'NZXT', icon: '💧', price: 250, cooling: 30, desc: 'Вода 240' },
+    { id: 'cooler_aio360', name: 'AIO 360mm', brand: 'Corsair', icon: '💧', price: 500, cooling: 50, desc: 'Вода 360' }
 ];
 
 const UPGRADE_CATALOG = [
-    { id: 'slot_exp', name: '+1 Слот', icon: '🔌', price: 10000, effect: 'add_slot', value: 1, desc: 'Расширение фермы' }
+    { id: 'slot_exp', name: '+1 Слот', icon: '🔌', price: 15000, effect: 'add_slot', value: 1, desc: 'Расширение фермы' }
 ];
 
 const COIN_CATALOG = {
@@ -116,15 +132,15 @@ function showFloatingNumber(x, y, text, isNeg = false) {
 function generateHash() { let h = '0x'; for(let i=0;i<16;i++) h += '0123456789abcdef'[Math.floor(Math.random()*16)]; return h; }
 
 // === СОХРАНЕНИЕ (LOCALSTORAGE) ===
-function saveGame() { localStorage.setItem('miningFarmHardcore', JSON.stringify(gameState)); }
+function saveGame() { localStorage.setItem('miningFarmBalanced', JSON.stringify(gameState)); }
 function loadGame() {
-    const s = localStorage.getItem('miningFarmHardcore');
+    const s = localStorage.getItem('miningFarmBalanced');
     if (s) { try { const p = JSON.parse(s); gameState = { ...gameState, ...p }; return true; } catch(e){} }
     return false;
 }
-function resetGame() { localStorage.removeItem('miningFarmHardcore'); location.reload(); }
+function resetGame() { localStorage.removeItem('miningFarmBalanced'); location.reload(); }
 
-// === РАСЧЁТЫ (ЖЕСТКАЯ ЛОГИКА) ===
+// === РАСЧЁТЫ (НОРМАЛЬНАЯ ЛОГИКА) ===
 function calculateHashrate() {
     let base = 0;
     const allGpus = [...NVIDIA_GPUS, ...AMD_GPUS];
@@ -385,19 +401,19 @@ function updateMiningAnimation() {
 // === ДЕЙСТВИЯ ===
 function handleMineClick(e) {
     initAudio(); haptic('medium'); soundMine(); gameState.totalClicks++;
-    const hr = calculateHashrate(); const bonus = hr * 0.01; // ТОЛЬКО 1% ЗА КЛИК
+    const hr = calculateHashrate(); const bonus = hr * 0.05; // 5% ЗА КЛИК (нормально)
     if(bonus>0) {
         gameState.coins[gameState.currentCoin] += bonus;
         const r=e.target.getBoundingClientRect();
         showFloatingNumber(r.left+r.width/2, r.top, '+'+formatCoin(bonus)+' '+gameState.currentCoin);
     }
-    gameState.temperature = Math.min(100, gameState.temperature + 2);
+    gameState.temperature = Math.min(100, gameState.temperature + 1.5);
     updateHeader(); renderRigViewer();
 }
 
 function handleCoolClick() {
     initAudio(); haptic('light'); soundCool();
-    gameState.temperature = Math.max(35, gameState.temperature - 30);
+    gameState.temperature = Math.max(35, gameState.temperature - 25);
     updateHeader(); renderGpuSlots(); renderRigViewer();
 }
 
@@ -506,8 +522,8 @@ function gameTick() {
     if(hr>0) gameState.coins[gameState.currentCoin]+=hr*delta;
     
     const heat=calculateHeat();
-    gameState.temperature+=heat*delta*0.1;
-    gameState.temperature-=0.5*delta;
+    gameState.temperature+=heat*delta*0.08; // Чуть медленнее нагрев
+    gameState.temperature-=0.4*delta; // Чуть медленнее остывание
     gameState.temperature=Math.max(35,Math.min(100,gameState.temperature));
     
     gameState.playTime+=delta;
@@ -555,7 +571,7 @@ function init() {
     setInterval(updateCoinPrices, 10000);
     setInterval(saveGame, 5000);
     window.addEventListener('beforeunload', saveGame);
-    console.log('🚀 Майнинг Ферма Hardcore Local запущена!');
+    console.log('🚀 Майнинг Ферма Balanced Local запущена!');
 }
 
 init();
