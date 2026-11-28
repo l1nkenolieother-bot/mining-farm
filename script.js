@@ -1,46 +1,29 @@
 /* ============================================
-   TELEGRAM MINI APP: МАЙНИНГ ФЕРМА v2 ONLINE
+   TELEGRAM MINI APP: МАЙНИНГ ФЕРМА (HARDCORE LOCAL)
    ============================================ */
 
 const tg = window.Telegram.WebApp;
 tg.expand();
 tg.ready();
 
-// === НАСТРОЙКИ СЕТЕВОГО СОЕДИНЕНИЯ ===
-const urlParams = new URLSearchParams(window.location.search);
-// Получаем ID пользователя из ссылки бота (?id=12345) или берем ID самого WebApp
-const TELEGRAM_ID = parseInt(urlParams.get('id')) || tg.initDataUnsafe?.user?.id || 0;
-const API_URL = 'http://localhost:8000'; // Адрес твоего локального сервера
-
-// ============================================
-// ЗВУКИ И МУЗЫКА (Web Audio API + Фоновый трек)
-// ============================================
+// === ЗВУКИ И МУЗЫКА ===
 let audioCtx = null;
-
 function initAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    
-    // Запуск фоновой музыки при первом взаимодействии
     const bgMusic = document.getElementById('bgMusic');
-    if (bgMusic && bgMusic.paused) {
-        bgMusic.volume = 0.15;
-        bgMusic.play().catch(() => {});
-    }
+    if (bgMusic && bgMusic.paused) { bgMusic.volume = 0.15; bgMusic.play().catch(() => {}); }
 }
 
-function playTone(frequency, duration, type = 'sine', volume = 0.3) {
+function playTone(freq, dur, type='sine', vol=0.3) {
     if (!gameState.settings.sound || !audioCtx) return;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.value = frequency;
-    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + duration);
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
 }
 
 function soundClick() { playTone(800, 0.05, 'square', 0.15); }
@@ -51,72 +34,43 @@ function soundSuccess() { playTone(523, 0.1, 'sine', 0.2); setTimeout(() => play
 function soundMine() { playTone(150, 0.15, 'square', 0.25); playTone(80, 0.2, 'sawtooth', 0.15); }
 function soundCool() {
     if (!audioCtx || !gameState.settings.sound) return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(1000, audioCtx.currentTime);
+    const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(1000, audioCtx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.3);
     gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.3);
+    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.3);
 }
 
-// ============================================
-// КАТАЛОГ КОМПОНЕНТОВ
-// ============================================
+// === КАТАЛОГИ (ЖЕСТКИЙ БАЛАНС) ===
 const NVIDIA_GPUS = [
-    { id: 'gtx1060', name: 'GTX 1060 6GB', brand: 'NVIDIA', icon: '🟢', price: 50, hashrate: 0.5, heat: 2, power: 120 },
-    { id: 'gtx1660', name: 'GTX 1660 Super', brand: 'NVIDIA', icon: '🟢', price: 120, hashrate: 1.2, heat: 3, power: 125 },
-    { id: 'rtx2060', name: 'RTX 2060', brand: 'NVIDIA', icon: '🟢', price: 280, hashrate: 2.5, heat: 4, power: 160 },
-    { id: 'rtx3060', name: 'RTX 3060 12GB', brand: 'NVIDIA', icon: '🟢', price: 500, hashrate: 5, heat: 6, power: 170 },
-    { id: 'rtx3070', name: 'RTX 3070', brand: 'NVIDIA', icon: '🟢', price: 800, hashrate: 8, heat: 8, power: 220 },
-    { id: 'rtx3080', name: 'RTX 3080', brand: 'NVIDIA', icon: '🟢', price: 1200, hashrate: 12, heat: 9, power: 320 },
-    { id: 'rtx4070', name: 'RTX 4070', brand: 'NVIDIA', icon: '🟢', price: 2000, hashrate: 20, heat: 10, power: 200 },
-    { id: 'rtx4090', name: 'RTX 4090', brand: 'NVIDIA', icon: '🟢', price: 3500, hashrate: 35, heat: 15, power: 450 }
+    { id: 'gtx1060', name: 'GTX 1060 6GB', brand: 'NVIDIA', icon: '🟢', price: 100, hashrate: 0.1, heat: 2, power: 120 },
+    { id: 'rtx3060', name: 'RTX 3060 12GB', brand: 'NVIDIA', icon: '🟢', price: 800, hashrate: 0.5, heat: 4, power: 170 },
+    { id: 'rtx4070', name: 'RTX 4070', brand: 'NVIDIA', icon: '🟢', price: 5000, hashrate: 2.5, heat: 8, power: 200 },
+    { id: 'rtx4090', name: 'RTX 4090', brand: 'NVIDIA', icon: '🟢', price: 35000, hashrate: 15, heat: 20, power: 450 },
+    { id: 'h100', name: 'NVIDIA H100', brand: 'NVIDIA', icon: '🟡', price: 250000, hashrate: 100, heat: 50, power: 700 }
 ];
 
 const AMD_GPUS = [
-    { id: 'rx580', name: 'RX 580 8GB', brand: 'AMD', icon: '🔴', price: 40, hashrate: 0.4, heat: 3, power: 185 },
-    { id: 'rx5700xt', name: 'RX 5700 XT', brand: 'AMD', icon: '🔴', price: 200, hashrate: 2, heat: 5, power: 225 },
-    { id: 'rx6700xt', name: 'RX 6700 XT', brand: 'AMD', icon: '🔴', price: 450, hashrate: 4.5, heat: 6, power: 230 },
-    { id: 'rx6800', name: 'RX 6800', brand: 'AMD', icon: '🔴', price: 700, hashrate: 7, heat: 8, power: 250 },
-    { id: 'rx6900xt', name: 'RX 6900 XT', brand: 'AMD', icon: '🔴', price: 1100, hashrate: 11, heat: 10, power: 300 },
-    { id: 'rx7900xtx', name: 'RX 7900 XTX', brand: 'AMD', icon: '🔴', price: 2800, hashrate: 30, heat: 14, power: 355 }
+    { id: 'rx580', name: 'RX 580 8GB', brand: 'AMD', icon: '🔴', price: 80, hashrate: 0.08, heat: 3, power: 185 },
+    { id: 'rx7900xtx', name: 'RX 7900 XTX', brand: 'AMD', icon: '🔴', price: 28000, hashrate: 12, heat: 18, power: 355 }
 ];
 
 const PSU_CATALOG = [
-    { id: 'psu_corsair650', name: 'RM650 650W', brand: 'Corsair', icon: '🔌', price: 80, power: 650, efficiency: 5, desc: '80+ Gold' },
-    { id: 'psu_corsair850', name: 'RM850x 850W', brand: 'Corsair', icon: '🔌', price: 140, power: 850, efficiency: 8, desc: '80+ Gold' },
-    { id: 'psu_seasonic750', name: 'Focus GX-750', brand: 'Seasonic', icon: '🔌', price: 120, power: 750, efficiency: 7, desc: '80+ Gold' },
-    { id: 'psu_evga1000', name: 'SuperNOVA 1000W', brand: 'EVGA', icon: '🔌', price: 200, power: 1000, efficiency: 10, desc: '80+ Platinum' },
-    { id: 'psu_bequiet1000', name: 'Dark Power 13 1000W', brand: 'be quiet!', icon: '🔌', price: 250, power: 1000, efficiency: 12, desc: '80+ Titanium' },
-    { id: 'psu_deepcool1000', name: 'PQ1000M 1000W', brand: 'DeepCool', icon: '🔌', price: 130, power: 1000, efficiency: 8, desc: '80+ Gold' }
+    { id: 'psu_650', name: '650W Bronze', brand: 'DeepCool', icon: '🔌', price: 80, power: 650, efficiency: 2, desc: 'Базовый' },
+    { id: 'psu_850', name: '850W Gold', brand: 'Corsair', icon: '🔌', price: 200, power: 850, efficiency: 5, desc: 'Средний' },
+    { id: 'psu_1200', name: '1200W Platinum', brand: 'Seasonic', icon: '🔌', price: 600, power: 1200, efficiency: 8, desc: 'Мощный' },
+    { id: 'psu_1600', name: '1600W Titanium', brand: 'be quiet!', icon: '🔌', price: 1500, power: 1600, efficiency: 12, desc: 'Эндгейм' }
 ];
 
 const COOLER_CATALOG = [
-    { id: 'cooler_arctic34', name: 'Freezer 34', brand: 'Arctic', icon: '❄️', price: 40, cooling: 15, desc: 'Воздушный' },
-    { id: 'cooler_noctua', name: 'NH-D15', brand: 'Noctua', icon: '❄️', price: 100, cooling: 25, desc: 'Топ воздух' },
-    { id: 'cooler_deepcool', name: 'AK620', brand: 'DeepCool', icon: '❄️', price: 60, cooling: 18, desc: 'Воздушный' },
-    { id: 'cooler_corsair_h100', name: 'iCUE H100i', brand: 'Corsair', icon: '💧', price: 150, cooling: 35, desc: 'СЖО 240мм' },
-    { id: 'cooler_nzxt_kraken', name: 'Kraken X63', brand: 'NZXT', icon: '💧', price: 180, cooling: 40, desc: 'СЖО 280мм' },
-    { id: 'cooler_deepcool_lt720', name: 'LT720', brand: 'DeepCool', icon: '💧', price: 200, cooling: 45, desc: 'СЖО 360мм' },
-    { id: 'cooler_arctic_lf2', name: 'Liquid Freezer II 360', brand: 'Arctic', icon: '💧', price: 130, cooling: 42, desc: 'СЖО 360мм' }
-];
-
-const RIG_CATALOG = [
-    { id: 'rig_starter', name: 'Starter Rig', brand: 'V3ntoy', icon: '📦', price: 250, desc: 'GTX 1060 + БП 650W + кулер', gpus: ['gtx1060'], psu: 'psu_corsair650', cooler: 'cooler_arctic34' },
-    { id: 'rig_mid', name: 'Mid Rig', brand: 'V3ntoy', icon: '📦', price: 1200, desc: '2× RTX 3060 + БП 850W + СЖО', gpus: ['rtx3060', 'rtx3060'], psu: 'psu_corsair850', cooler: 'cooler_corsair_h100' },
-    { id: 'rig_pro', name: 'Pro Rig', brand: 'V3ntoy', icon: '📦', price: 5500, desc: '4× RTX 3080 + БП 1000W + СЖО', gpus: ['rtx3080', 'rtx3080', 'rtx3080', 'rtx3080'], psu: 'psu_evga1000', cooler: 'cooler_nzxt_kraken' },
-    { id: 'rig_beast', name: 'Beast Rig', brand: 'V3ntoy', icon: '📦', price: 9000, desc: '2× RTX 4090 + БП 1000W + СЖО 360', gpus: ['rtx4090', 'rtx4090'], psu: 'psu_bequiet1000', cooler: 'cooler_deepcool_lt720' },
-    { id: 'rig_amd', name: 'AMD Rig', brand: 'V3ntoy', icon: '📦', price: 3800, desc: '3× RX 6900 XT + БП 1000W', gpus: ['rx6900xt', 'rx6900xt', 'rx6900xt'], psu: 'psu_evga1000', cooler: 'cooler_arctic_lf2' }
+    { id: 'cooler_air', name: 'Башня Air', brand: 'Arctic', icon: '❄️', price: 50, cooling: 10, desc: 'Воздух' },
+    { id: 'cooler_aio240', name: 'AIO 240mm', brand: 'NZXT', icon: '💧', price: 200, cooling: 25, desc: 'Вода 240' },
+    { id: 'cooler_aio360', name: 'AIO 360mm', brand: 'Corsair', icon: '💧', price: 400, cooling: 40, desc: 'Вода 360' }
 ];
 
 const UPGRADE_CATALOG = [
-    { id: 'slot_expansion', name: 'Расширение слотов', icon: '🔌', price: 300, effect: 'add_slot', value: 1, desc: '+1 слот для видеокарты' },
-    { id: 'psu_upgrade', name: 'Мощный БП', icon: '🔋', price: 400, effect: 'efficiency', value: 10, desc: '+10% к эффективности' }
+    { id: 'slot_exp', name: '+1 Слот', icon: '🔌', price: 10000, effect: 'add_slot', value: 1, desc: 'Расширение фермы' }
 ];
 
 const COIN_CATALOG = {
@@ -126,38 +80,21 @@ const COIN_CATALOG = {
     DOGE: { name: 'Dogecoin', symbol: '🐕', basePrice: 0.15, volatility: 0.08 }
 };
 
-// ============================================
-// СОСТОЯНИЕ ИГРЫ
-// ============================================
+// === СОСТОЯНИЕ ИГРЫ ===
 let gameState = {
-    usd: 100,
-    coins: { BTC: 0, ETH: 0, TON: 0, DOGE: 0 },
-    currentCoin: 'BTC',
-    gpuSlots: ['gtx1060'], 
-    psu: null,
-    cooler: null,
-    maxGpuSlots: 3,
-    temperature: 35,
-    totalEarned: 0,
-    totalClicks: 0,
-    playTime: 0,
-    lastSave: Date.now(),
+    usd: 100, coins: { BTC: 0, ETH: 0, TON: 0, DOGE: 0 }, currentCoin: 'BTC',
+    gpuSlots: ['gtx1060'], psu: null, cooler: null, maxGpuSlots: 3,
+    temperature: 35, totalEarned: 0, totalClicks: 0, playTime: 0,
     coinPrices: { BTC: 65000, ETH: 3500, TON: 5.5, DOGE: 0.15 },
     priceHistory: { BTC: [], ETH: [], TON: [], DOGE: [] },
     settings: { animations: true, vibration: true, sound: true }
 };
 
-// ============================================
-// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
-// ============================================
-function formatMoney(amount) { return '$' + amount.toFixed(2); }
-function formatCoin(amount) { return amount.toFixed(8); }
+// === ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ===
+function formatMoney(a) { return '$' + a.toFixed(2); }
+function formatCoin(a) { return a.toFixed(8); }
 function formatHashrate(mh) { return mh >= 1000 ? (mh / 1000).toFixed(2) + ' GH/s' : mh.toFixed(2) + ' MH/s'; }
-function formatTime(seconds) {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    return `${h}ч ${m}м`;
-}
+function formatTime(s) { const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); return `${h}ч ${m}м`; }
 
 function haptic(type = 'light') {
     if (gameState.settings.vibration && tg.HapticFeedback) {
@@ -168,389 +105,262 @@ function haptic(type = 'light') {
     }
 }
 
-function showFloatingNumber(x, y, text, isNegative = false) {
-    const container = document.getElementById('floatingNumbers');
+function showFloatingNumber(x, y, text, isNeg = false) {
+    const c = document.getElementById('floatingNumbers');
     const el = document.createElement('div');
-    el.className = 'floating-number' + (isNegative ? ' minus' : '');
-    el.textContent = text;
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
-    container.appendChild(el);
-    setTimeout(() => el.remove(), 1500);
+    el.className = 'floating-number' + (isNeg ? ' minus' : '');
+    el.textContent = text; el.style.left = x + 'px'; el.style.top = y + 'px';
+    c.appendChild(el); setTimeout(() => el.remove(), 1500);
 }
 
-function generateHash() {
-    const chars = '0123456789abcdef';
-    let hash = '0x';
-    for (let i = 0; i < 16; i++) hash += chars[Math.floor(Math.random() * 16)];
-    return hash;
-}
+function generateHash() { let h = '0x'; for(let i=0;i<16;i++) h += '0123456789abcdef'[Math.floor(Math.random()*16)]; return h; }
 
-// ============================================
-// РАБОТА С СЕРВЕРОМ (API)
-// ============================================
-async function loadGameFromServer() {
-    if (!TELEGRAM_ID) return;
-    try {
-        const res = await fetch(`${API_URL}/user/${TELEGRAM_ID}`);
-        if (res.ok) {
-            const data = await res.json();
-            gameState.usd = data.usd;
-            gameState.coins.BTC = data.coins_btc;
-            gameState.totalEarned = data.total_earned;
-            gameState.playTime = data.play_time;
-            console.log('✅ Прогресс загружен с сервера');
-        }
-    } catch (e) { 
-        console.warn('⚠️ Сервер недоступен, используется локальный старт:', e); 
-    }
+// === СОХРАНЕНИЕ (LOCALSTORAGE) ===
+function saveGame() { localStorage.setItem('miningFarmHardcore', JSON.stringify(gameState)); }
+function loadGame() {
+    const s = localStorage.getItem('miningFarmHardcore');
+    if (s) { try { const p = JSON.parse(s); gameState = { ...gameState, ...p }; return true; } catch(e){} }
+    return false;
 }
+function resetGame() { localStorage.removeItem('miningFarmHardcore'); location.reload(); }
 
-async function saveGameToServer() {
-    if (!TELEGRAM_ID) return;
-    try {
-        await fetch(`${API_URL}/save`, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({
-                telegram_id: TELEGRAM_ID,
-                usd: gameState.usd,
-                coins_btc: gameState.coins.BTC,
-                total_earned: gameState.totalEarned,
-                play_time: gameState.playTime
-            })
-        });
-    } catch (e) { console.error('Ошибка сохранения на сервер:', e); }
-}
-
-// ============================================
-// РАСЧЁТЫ
-// ============================================
+// === РАСЧЁТЫ (ЖЕСТКАЯ ЛОГИКА) ===
 function calculateHashrate() {
-    let total = 0;
-    gameState.gpuSlots.forEach(gpuId => {
-        const allGpus = [...NVIDIA_GPUS, ...AMD_GPUS];
-        const gpu = allGpus.find(g => g.id === gpuId);
-        if (gpu) total += gpu.hashrate;
-    });
-    if (gameState.psu) {
-        const psu = PSU_CATALOG.find(p => p.id === gameState.psu);
-        if (psu) total *= (1 + psu.efficiency / 100);
+    let base = 0;
+    const allGpus = [...NVIDIA_GPUS, ...AMD_GPUS];
+    gameState.gpuSlots.forEach(id => { const g = allGpus.find(x=>x.id===id); if(g) base += g.hashrate; });
+    
+    // Проверка БП
+    const totalPower = gameState.gpuSlots.reduce((s,id) => { const g=allGpus.find(x=>x.id===id); return s+(g?.power||0); }, 0);
+    const psu = PSU_CATALOG.find(p=>p.id===gameState.psu);
+    
+    if (totalPower > 0) {
+        if (psu && psu.power >= totalPower) base *= (1 + psu.efficiency/100);
+        else base *= 0.7; // Штраф за слабый/отсутствующий БП
     }
-    if (gameState.temperature >= 90) total *= 0.5;
-    return total;
+
+    // Перегрев
+    if (gameState.temperature > 95) return 0; // Полная остановка
+    if (gameState.temperature > 80) base *= 0.5; // Троттлинг
+
+    return base;
 }
 
 function calculateHeat() {
     let total = 0;
-    gameState.gpuSlots.forEach(gpuId => {
-        const allGpus = [...NVIDIA_GPUS, ...AMD_GPUS];
-        const gpu = allGpus.find(g => g.id === gpuId);
-        if (gpu) total += gpu.heat;
-    });
-    if (gameState.cooler) {
-        const cooler = COOLER_CATALOG.find(c => c.id === gameState.cooler);
-        if (cooler) total -= cooler.cooling;
-    }
+    const allGpus = [...NVIDIA_GPUS, ...AMD_GPUS];
+    gameState.gpuSlots.forEach(id => { const g=allGpus.find(x=>x.id===id); if(g) total += g.heat; });
+    if (gameState.cooler) { const c=COOLER_CATALOG.find(x=>x.id===gameState.cooler); if(c) total -= c.cooling; }
     return Math.max(0, total);
 }
 
-// ============================================
-// РЕНДЕРИНГ
-// ============================================
+// === РЕНДЕРИНГ ===
 function updateHeader() {
     document.getElementById('usdBalance').textContent = formatMoney(gameState.usd);
     document.getElementById('coinSymbol').textContent = gameState.currentCoin;
     document.getElementById('coinBalance').textContent = formatCoin(gameState.coins[gameState.currentCoin]);
     document.getElementById('hashrate').textContent = formatHashrate(calculateHashrate());
     
-    const tempEl = document.getElementById('tempValue');
-    tempEl.textContent = Math.floor(gameState.temperature) + '°C';
-    tempEl.className = 'stat-value temp-value';
-    if (gameState.temperature >= 90) tempEl.classList.add('hot');
-    else if (gameState.temperature >= 70) tempEl.classList.add('warning');
+    const tEl = document.getElementById('tempValue');
+    tEl.textContent = Math.floor(gameState.temperature) + '°C';
+    tEl.className = 'stat-value temp-value';
+    if (gameState.temperature >= 90) tEl.classList.add('hot');
+    else if (gameState.temperature >= 70) tEl.classList.add('warning');
     
-    const tempBar = document.getElementById('tempBarFill');
-    const tempPercent = ((gameState.temperature - 35) / 65) * 100;
-    tempBar.style.width = Math.max(0, Math.min(100, tempPercent)) + '%';
-    tempBar.className = 'temp-bar-fill';
-    if (gameState.temperature >= 90) tempBar.classList.add('danger');
-    else if (gameState.temperature >= 70) tempBar.classList.add('warning');
+    const tb = document.getElementById('tempBarFill');
+    const pct = ((gameState.temperature - 35) / 65) * 100;
+    tb.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    tb.className = 'temp-bar-fill';
+    if (gameState.temperature >= 90) tb.classList.add('danger');
+    else if (gameState.temperature >= 70) tb.classList.add('warning');
 }
 
 function renderRigViewer() {
-    const container = document.getElementById('rigComponents');
+    const c = document.getElementById('rigComponents');
     const allGpus = [...NVIDIA_GPUS, ...AMD_GPUS];
     let html = '';
-    
     if (gameState.gpuSlots.length > 0) {
-        const gpuNames = gameState.gpuSlots.map(id => {
-            const gpu = allGpus.find(g => g.id === id);
-            return gpu ? gpu.name : id;
-        }).join(', ');
-        html += `<div class="rig-component-row"><span class="label">🖥️ GPU:</span><span class="value">${gpuNames}</span></div>`;
-    } else {
-        html += `<div class="rig-component-row"><span class="label">🖥️ GPU:</span><span class="value empty">Не установлено</span></div>`;
-    }
+        const names = gameState.gpuSlots.map(id => { const g=allGpus.find(x=>x.id===id); return g?g.name:id; }).join(', ');
+        html += `<div class="rig-component-row"><span class="label">🖥️ GPU:</span><span class="value">${names}</span></div>`;
+    } else html += `<div class="rig-component-row"><span class="label">🖥️ GPU:</span><span class="value empty">Нет карт</span></div>`;
     
-    if (gameState.psu) {
-        const psu = PSU_CATALOG.find(p => p.id === gameState.psu);
-        html += `<div class="rig-component-row"><span class="label">🔌 БП:</span><span class="value">${psu.brand} ${psu.name}</span></div>`;
-    } else {
-        html += `<div class="rig-component-row"><span class="label">🔌 БП:</span><span class="value empty">Базовый (встроенный)</span></div>`;
-    }
+    if (gameState.psu) { const p=PSU_CATALOG.find(x=>x.id===gameState.psu); html+=`<div class="rig-component-row"><span class="label">🔌 БП:</span><span class="value">${p.brand} ${p.name}</span></div>`; }
+    else html += `<div class="rig-component-row"><span class="label">🔌 БП:</span><span class="value empty">Отсутствует</span></div>`;
     
-    if (gameState.cooler) {
-        const cooler = COOLER_CATALOG.find(c => c.id === gameState.cooler);
-        html += `<div class="rig-component-row"><span class="label">❄️ Охлаждение:</span><span class="value">${cooler.brand} ${cooler.name}</span></div>`;
-    } else {
-        html += `<div class="rig-component-row"><span class="label">❄️ Охлаждение:</span><span class="value empty">Базовое (встроенное)</span></div>`;
-    }
-    container.innerHTML = html;
+    if (gameState.cooler) { const cl=COOLER_CATALOG.find(x=>x.id===gameState.cooler); html+=`<div class="rig-component-row"><span class="label">❄️ Кулер:</span><span class="value">${cl.brand} ${cl.name}</span></div>`; }
+    else html += `<div class="rig-component-row"><span class="label">❄️ Кулер:</span><span class="value empty">Отсутствует</span></div>`;
+    c.innerHTML = html;
 }
 
 function renderGpuSlots() {
-    const container = document.getElementById('gpuSlots');
+    const c = document.getElementById('gpuSlots');
     const allGpus = [...NVIDIA_GPUS, ...AMD_GPUS];
     document.getElementById('gpuSlotCount').textContent = gameState.gpuSlots.length;
     document.getElementById('gpuSlotMax').textContent = gameState.maxGpuSlots;
-    container.innerHTML = '';
+    c.innerHTML = '';
     
-    gameState.gpuSlots.forEach((gpuId, index) => {
-        const gpu = allGpus.find(g => g.id === gpuId);
-        if (!gpu) return;
+    gameState.gpuSlots.forEach((id, idx) => {
+        const g = allGpus.find(x=>x.id===id); if(!g) return;
         const slot = document.createElement('div');
         slot.className = 'gpu-slot working';
         if (gameState.temperature >= 90) slot.classList.add('overheating');
         slot.innerHTML = `
-            <div class="gpu-slot-icon">${gpu.icon}</div>
+            <div class="gpu-slot-icon">${g.icon}</div>
             <div class="gpu-slot-info">
-                <div class="gpu-slot-name">${gpu.name}</div>
-                <div class="gpu-slot-hashrate">⚡ ${gpu.hashrate} MH/s · 🌡️ ${gpu.heat}°/с</div>
+                <div class="gpu-slot-name">${g.name}</div>
+                <div class="gpu-slot-hashrate">⚡ ${g.hashrate} MH/s · 🌡️ ${g.heat}°</div>
             </div>
-            <div class="gpu-slot-controls">
-                <button class="slot-btn remove" data-index="${index}">−</button>
-            </div>
+            <div class="gpu-slot-controls"><button class="slot-btn remove" data-idx="${idx}">−</button></div>
         `;
-        container.appendChild(slot);
+        c.appendChild(slot);
     });
     
     if (gameState.gpuSlots.length < gameState.maxGpuSlots) {
-        const addSlot = document.createElement('div');
-        addSlot.className = 'empty-slot';
-        addSlot.innerHTML = `<div class="empty-slot-icon">➕</div><div class="empty-slot-text">Добавить видеокарту</div>`;
-        addSlot.addEventListener('click', () => openSlotPicker('gpu'));
-        container.appendChild(addSlot);
+        const add = document.createElement('div');
+        add.className = 'empty-slot';
+        add.innerHTML = `<div class="empty-slot-icon">➕</div><div class="empty-slot-text">Добавить карту</div>`;
+        add.onclick = () => openSlotPicker('gpu');
+        c.appendChild(add);
     }
     
-    container.querySelectorAll('.slot-btn.remove').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            removeGpuSlot(parseInt(btn.dataset.index));
-        });
-    });
+    c.querySelectorAll('.slot-btn.remove').forEach(b => b.onclick = (e) => { e.stopPropagation(); removeGpuSlot(parseInt(b.dataset.idx)); });
 }
 
 function renderShop() {
     const allGpus = [...NVIDIA_GPUS, ...AMD_GPUS];
     
-    const nvidiaShop = document.getElementById('nvidiaShop');
-    nvidiaShop.innerHTML = '';
-    NVIDIA_GPUS.forEach(gpu => {
-        const owned = gameState.gpuSlots.filter(id => id === gpu.id).length;
-        const canAfford = gameState.usd >= gpu.price;
-        const item = document.createElement('div');
-        item.className = 'shop-item';
+    // NVIDIA
+    const nS = document.getElementById('nvidiaShop'); nS.innerHTML = '';
+    NVIDIA_GPUS.forEach(g => {
+        const owned = gameState.gpuSlots.filter(x=>x===g.id).length;
+        const can = gameState.usd >= g.price;
+        const item = document.createElement('div'); item.className='shop-item';
         item.innerHTML = `
-            <div class="shop-item-icon">${gpu.icon}</div>
+            <div class="shop-item-icon">${g.icon}</div>
             <div class="shop-item-info">
-                <div class="shop-item-brand">${gpu.brand}</div>
-                <div class="shop-item-name">${gpu.name}</div>
-                <div class="shop-item-stats">
-                    <span class="shop-item-stat hashrate">⚡ ${gpu.hashrate} MH/s</span>
-                    <span class="shop-item-stat heat">🌡️ ${gpu.heat}°</span>
-                    <span class="shop-item-stat power">🔌 ${gpu.power}W</span>
-                </div>
-                ${owned > 0 ? `<div class="shop-item-owned">Установлено: ${owned}</div>` : ''}
+                <div class="shop-item-brand">${g.brand}</div><div class="shop-item-name">${g.name}</div>
+                <div class="shop-item-stats"><span class="shop-item-stat hashrate">⚡ ${g.hashrate} MH/s</span><span class="shop-item-stat heat">🌡️ ${g.heat}°</span><span class="shop-item-stat power">🔌 ${g.power}W</span></div>
+                ${owned>0?`<div class="shop-item-owned">Установлено: ${owned}</div>`:''}
             </div>
-            <button class="shop-item-buy" ${!canAfford ? 'disabled' : ''}>${formatMoney(gpu.price)}</button>
+            <button class="shop-item-buy" ${!can?'disabled':''}>${formatMoney(g.price)}</button>
         `;
-        item.querySelector('.shop-item-buy').addEventListener('click', (e) => buyGpu(gpu.id, e));
-        nvidiaShop.appendChild(item);
+        item.querySelector('.shop-item-buy').onclick = (e) => buyGpu(g.id, e);
+        nS.appendChild(item);
     });
-    
-    const amdShop = document.getElementById('amdShop');
-    amdShop.innerHTML = '';
-    AMD_GPUS.forEach(gpu => {
-        const owned = gameState.gpuSlots.filter(id => id === gpu.id).length;
-        const canAfford = gameState.usd >= gpu.price;
-        const item = document.createElement('div');
-        item.className = 'shop-item';
+
+    // AMD
+    const aS = document.getElementById('amdShop'); aS.innerHTML = '';
+    AMD_GPUS.forEach(g => {
+        const owned = gameState.gpuSlots.filter(x=>x===g.id).length;
+        const can = gameState.usd >= g.price;
+        const item = document.createElement('div'); item.className='shop-item';
         item.innerHTML = `
-            <div class="shop-item-icon">${gpu.icon}</div>
+            <div class="shop-item-icon">${g.icon}</div>
             <div class="shop-item-info">
-                <div class="shop-item-brand">${gpu.brand}</div>
-                <div class="shop-item-name">${gpu.name}</div>
-                <div class="shop-item-stats">
-                    <span class="shop-item-stat hashrate">⚡ ${gpu.hashrate} MH/s</span>
-                    <span class="shop-item-stat heat">🌡️ ${gpu.heat}°</span>
-                    <span class="shop-item-stat power">🔌 ${gpu.power}W</span>
-                </div>
-                ${owned > 0 ? `<div class="shop-item-owned">Установлено: ${owned}</div>` : ''}
+                <div class="shop-item-brand">${g.brand}</div><div class="shop-item-name">${g.name}</div>
+                <div class="shop-item-stats"><span class="shop-item-stat hashrate">⚡ ${g.hashrate} MH/s</span><span class="shop-item-stat heat">🌡️ ${g.heat}°</span><span class="shop-item-stat power">🔌 ${g.power}W</span></div>
+                ${owned>0?`<div class="shop-item-owned">Установлено: ${owned}</div>`:''}
             </div>
-            <button class="shop-item-buy" ${!canAfford ? 'disabled' : ''}>${formatMoney(gpu.price)}</button>
+            <button class="shop-item-buy" ${!can?'disabled':''}>${formatMoney(g.price)}</button>
         `;
-        item.querySelector('.shop-item-buy').addEventListener('click', (e) => buyGpu(gpu.id, e));
-        amdShop.appendChild(item);
+        item.querySelector('.shop-item-buy').onclick = (e) => buyGpu(g.id, e);
+        aS.appendChild(item);
     });
-    
-    const psuShop = document.getElementById('psuShop');
-    psuShop.innerHTML = '';
-    PSU_CATALOG.forEach(psu => {
-        const owned = gameState.psu === psu.id;
-        const canAfford = gameState.usd >= psu.price;
-        const item = document.createElement('div');
-        item.className = 'shop-item';
+
+    // PSU
+    const pS = document.getElementById('psuShop'); pS.innerHTML = '';
+    PSU_CATALOG.forEach(p => {
+        const owned = gameState.psu === p.id;
+        const can = gameState.usd >= p.price;
+        const item = document.createElement('div'); item.className='shop-item';
         item.innerHTML = `
-            <div class="shop-item-icon">${psu.icon}</div>
+            <div class="shop-item-icon">${p.icon}</div>
             <div class="shop-item-info">
-                <div class="shop-item-brand">${psu.brand}</div>
-                <div class="shop-item-name">${psu.name}</div>
-                <div class="shop-item-stats">
-                    <span class="shop-item-stat power">⚡ ${psu.power}W</span>
-                    <span class="shop-item-stat hashrate">📈 +${psu.efficiency}%</span>
-                </div>
-                ${owned ? `<div class="shop-item-owned">✅ Установлен</div>` : ''}
+                <div class="shop-item-brand">${p.brand}</div><div class="shop-item-name">${p.name}</div>
+                <div class="shop-item-stats"><span class="shop-item-stat power">⚡ ${p.power}W</span><span class="shop-item-stat hashrate">📈 +${p.efficiency}%</span></div>
+                ${owned?`<div class="shop-item-owned">✅ Установлен</div>`:''}
             </div>
-            <button class="shop-item-buy" ${!canAfford || owned ? 'disabled' : ''}>${formatMoney(psu.price)}</button>
+            <button class="shop-item-buy" ${!can||owned?'disabled':''}>${formatMoney(p.price)}</button>
         `;
-        item.querySelector('.shop-item-buy').addEventListener('click', (e) => buyPsu(psu.id, e));
-        psuShop.appendChild(item);
+        item.querySelector('.shop-item-buy').onclick = (e) => buyPsu(p.id, e);
+        pS.appendChild(item);
     });
-    
-    const coolerShop = document.getElementById('coolerShop');
-    coolerShop.innerHTML = '';
-    COOLER_CATALOG.forEach(cooler => {
-        const owned = gameState.cooler === cooler.id;
-        const canAfford = gameState.usd >= cooler.price;
-        const item = document.createElement('div');
-        item.className = 'shop-item';
+
+    // Coolers
+    const cS = document.getElementById('coolerShop'); cS.innerHTML = '';
+    COOLER_CATALOG.forEach(cl => {
+        const owned = gameState.cooler === cl.id;
+        const can = gameState.usd >= cl.price;
+        const item = document.createElement('div'); item.className='shop-item';
         item.innerHTML = `
-            <div class="shop-item-icon">${cooler.icon}</div>
+            <div class="shop-item-icon">${cl.icon}</div>
             <div class="shop-item-info">
-                <div class="shop-item-brand">${cooler.brand}</div>
-                <div class="shop-item-name">${cooler.name}</div>
-                <div class="shop-item-stats">
-                    <span class="shop-item-stat">❄️ ${cooler.desc}</span>
-                    <span class="shop-item-stat hashrate">📉 -${cooler.cooling}°</span>
-                </div>
-                ${owned ? `<div class="shop-item-owned">✅ Установлен</div>` : ''}
+                <div class="shop-item-brand">${cl.brand}</div><div class="shop-item-name">${cl.name}</div>
+                <div class="shop-item-stats"><span class="shop-item-stat">❄️ ${cl.desc}</span><span class="shop-item-stat hashrate">📉 -${cl.cooling}°</span></div>
+                ${owned?`<div class="shop-item-owned">✅ Установлен</div>`:''}
             </div>
-            <button class="shop-item-buy" ${!canAfford || owned ? 'disabled' : ''}>${formatMoney(cooler.price)}</button>
+            <button class="shop-item-buy" ${!can||owned?'disabled':''}>${formatMoney(cl.price)}</button>
         `;
-        item.querySelector('.shop-item-buy').addEventListener('click', (e) => buyCooler(cooler.id, e));
-        coolerShop.appendChild(item);
+        item.querySelector('.shop-item-buy').onclick = (e) => buyCooler(cl.id, e);
+        cS.appendChild(item);
     });
-    
-    const rigShop = document.getElementById('rigShop');
-    rigShop.innerHTML = '';
-    RIG_CATALOG.forEach(rig => {
-        const canAfford = gameState.usd >= rig.price;
-        const item = document.createElement('div');
-        item.className = 'shop-item';
+
+    // Upgrades
+    const uS = document.getElementById('upgradeShop'); uS.innerHTML = '';
+    UPGRADE_CATALOG.forEach(u => {
+        const can = gameState.usd >= u.price;
+        const item = document.createElement('div'); item.className='shop-item';
         item.innerHTML = `
-            <div class="shop-item-icon">${rig.icon}</div>
+            <div class="shop-item-icon">${u.icon}</div>
             <div class="shop-item-info">
-                <div class="shop-item-brand">${rig.brand}</div>
-                <div class="shop-item-name">${rig.name}</div>
-                <div class="shop-item-stats"><span class="shop-item-stat">📦 ${rig.desc}</span></div>
+                <div class="shop-item-name">${u.name}</div>
+                <div class="shop-item-stats"><span class="shop-item-stat">🔧 ${u.desc}</span></div>
             </div>
-            <button class="shop-item-buy" ${!canAfford ? 'disabled' : ''}>${formatMoney(rig.price)}</button>
+            <button class="shop-item-buy" ${!can?'disabled':''}>${formatMoney(u.price)}</button>
         `;
-        item.querySelector('.shop-item-buy').addEventListener('click', (e) => buyRig(rig.id, e));
-        rigShop.appendChild(item);
-    });
-    
-    const upgradeShop = document.getElementById('upgradeShop');
-    upgradeShop.innerHTML = '';
-    UPGRADE_CATALOG.forEach(upgrade => {
-        const canAfford = gameState.usd >= upgrade.price;
-        const item = document.createElement('div');
-        item.className = 'shop-item';
-        item.innerHTML = `
-            <div class="shop-item-icon">${upgrade.icon}</div>
-            <div class="shop-item-info">
-                <div class="shop-item-name">${upgrade.name}</div>
-                <div class="shop-item-stats"><span class="shop-item-stat">🔧 ${upgrade.desc}</span></div>
-            </div>
-            <button class="shop-item-buy" ${!canAfford ? 'disabled' : ''}>${formatMoney(upgrade.price)}</button>
-        `;
-        item.querySelector('.shop-item-buy').addEventListener('click', (e) => buyUpgrade(upgrade.id, e));
-        upgradeShop.appendChild(item);
+        item.querySelector('.shop-item-buy').onclick = (e) => buyUpgrade(u.id, e);
+        uS.appendChild(item);
     });
 }
 
 function renderExchange() {
-    const selector = document.getElementById('coinSelector');
-    selector.innerHTML = '';
-    Object.keys(COIN_CATALOG).forEach(coinKey => {
-        const coin = COIN_CATALOG[coinKey];
+    const sel = document.getElementById('coinSelector'); sel.innerHTML = '';
+    Object.keys(COIN_CATALOG).forEach(k => {
+        const cn = COIN_CATALOG[k];
         const btn = document.createElement('button');
-        btn.className = 'coin-btn' + (gameState.currentCoin === coinKey ? ' active' : '');
-        btn.innerHTML = `<div class="coin-btn-symbol">${coin.symbol}</div><div class="coin-btn-name">${coinKey}</div>`;
-        btn.addEventListener('click', () => switchCoin(coinKey));
-        selector.appendChild(btn);
+        btn.className = 'coin-btn' + (gameState.currentCoin===k?' active':'');
+        btn.innerHTML = `<div class="coin-btn-symbol">${cn.symbol}</div><div class="coin-btn-name">${k}</div>`;
+        btn.onclick = () => switchCoin(k);
+        sel.appendChild(btn);
     });
     
-    const currentPrice = gameState.coinPrices[gameState.currentCoin];
-    const history = gameState.priceHistory[gameState.currentCoin];
-    const prevPrice = history.length > 1 ? history[history.length - 2] : currentPrice;
-    const change = ((currentPrice - prevPrice) / prevPrice) * 100;
+    const cp = gameState.coinPrices[gameState.currentCoin];
+    const hist = gameState.priceHistory[gameState.currentCoin];
+    const prev = hist.length>1 ? hist[hist.length-2] : cp;
+    const ch = ((cp-prev)/prev)*100;
     
     document.getElementById('exchangeCoinName').textContent = COIN_CATALOG[gameState.currentCoin].name;
-    document.getElementById('exchangeRate').textContent = formatMoney(currentPrice);
-    const changeEl = document.getElementById('exchangeChange');
-    changeEl.textContent = (change >= 0 ? '+' : '') + change.toFixed(2) + '%';
-    changeEl.className = 'exchange-change ' + (change >= 0 ? 'positive' : 'negative');
+    document.getElementById('exchangeRate').textContent = formatMoney(cp);
+    const chEl = document.getElementById('exchangeChange');
+    chEl.textContent = (ch>=0?'+':'')+ch.toFixed(2)+'%';
+    chEl.className = 'exchange-change ' + (ch>=0?'positive':'negative');
     document.getElementById('minedAmount').textContent = formatCoin(gameState.coins[gameState.currentCoin]);
-    document.getElementById('minedValue').textContent = formatMoney(gameState.coins[gameState.currentCoin] * currentPrice);
+    document.getElementById('minedValue').textContent = formatMoney(gameState.coins[gameState.currentCoin]*cp);
     drawPriceChart();
 }
 
 function drawPriceChart() {
-    const canvas = document.getElementById('priceChart');
-    const ctx = canvas.getContext('2d');
-    const history = gameState.priceHistory[gameState.currentCoin];
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * 2;
-    canvas.height = rect.height * 2;
-    ctx.scale(2, 2);
-    const width = rect.width;
-    const height = rect.height;
-    ctx.clearRect(0, 0, width, height);
-    if (history.length < 2) return;
-    const min = Math.min(...history);
-    const max = Math.max(...history);
-    const range = max - min || 1;
-    ctx.beginPath();
-    ctx.strokeStyle = '#00ff88';
-    ctx.lineWidth = 2;
-    ctx.lineJoin = 'round';
-    history.forEach((price, i) => {
-        const x = (i / (history.length - 1)) * width;
-        const y = height - ((price - min) / range) * (height - 20) - 10;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-    ctx.lineTo(width, height);
-    ctx.lineTo(0, height);
-    ctx.closePath();
-    const gradient = ctx.createLinearGradient(0, 0, 0, height);
-    gradient.addColorStop(0, 'rgba(0, 255, 136, 0.3)');
-    gradient.addColorStop(1, 'rgba(0, 255, 136, 0)');
-    ctx.fillStyle = gradient;
-    ctx.fill();
+    const cv = document.getElementById('priceChart'); const ctx = cv.getContext('2d');
+    const hist = gameState.priceHistory[gameState.currentCoin];
+    const r = cv.getBoundingClientRect(); cv.width=r.width*2; cv.height=r.height*2; ctx.scale(2,2);
+    const w=r.width, h=r.height; ctx.clearRect(0,0,w,h);
+    if(hist.length<2) return;
+    const mn=Math.min(...hist), mx=Math.max(...hist), rng=mx-mn||1;
+    ctx.beginPath(); ctx.strokeStyle='#00ff88'; ctx.lineWidth=2; ctx.lineJoin='round';
+    hist.forEach((p,i) => { const x=(i/(hist.length-1))*w; const y=h-((p-mn)/rng)*(h-20)-10; if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+    ctx.stroke(); ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath();
+    const gr=ctx.createLinearGradient(0,0,0,h); gr.addColorStop(0,'rgba(0,255,136,0.3)'); gr.addColorStop(1,'rgba(0,255,136,0)');
+    ctx.fillStyle=gr; ctx.fill();
 }
 
 function renderSettings() {
@@ -564,320 +374,188 @@ function renderSettings() {
 }
 
 function updateMiningAnimation() {
-    if (!gameState.settings.animations) return;
-    const stream = document.getElementById('hashStream');
-    const hashrate = calculateHashrate();
-    if (hashrate <= 0) {
-        stream.innerHTML = '<div style="color: var(--text-muted); text-align: center;">Нет видеокарт — майнинг не активен</div>';
-        return;
-    }
-    for (let i = 0; i < 2; i++) {
-        const hash = document.createElement('div');
-        hash.textContent = generateHash();
-        hash.style.opacity = '0.6';
-        stream.appendChild(hash);
-    }
-    while (stream.children.length > 8) stream.removeChild(stream.firstChild);
+    if(!gameState.settings.animations) return;
+    const s = document.getElementById('hashStream');
+    const hr = calculateHashrate();
+    if(hr<=0) { s.innerHTML='<div style="color:var(--text-muted);text-align:center;">Нет видеокарт — майнинг не активен</div>'; return; }
+    for(let i=0;i<2;i++) { const d=document.createElement('div'); d.textContent=generateHash(); d.style.opacity='0.6'; s.appendChild(d); }
+    while(s.children.length>8) s.removeChild(s.firstChild);
 }
 
-// ============================================
-// ДЕЙСТВИЯ
-// ============================================
+// === ДЕЙСТВИЯ ===
 function handleMineClick(e) {
-    initAudio();
-    haptic('medium');
-    soundMine();
-    gameState.totalClicks++;
-    const hashrate = calculateHashrate();
-    const bonus = hashrate * 0.1;
-    if (bonus > 0) {
+    initAudio(); haptic('medium'); soundMine(); gameState.totalClicks++;
+    const hr = calculateHashrate(); const bonus = hr * 0.01; // ТОЛЬКО 1% ЗА КЛИК
+    if(bonus>0) {
         gameState.coins[gameState.currentCoin] += bonus;
-        const rect = e.target.getBoundingClientRect();
-        showFloatingNumber(rect.left + rect.width / 2, rect.top, '+' + formatCoin(bonus) + ' ' + gameState.currentCoin);
+        const r=e.target.getBoundingClientRect();
+        showFloatingNumber(r.left+r.width/2, r.top, '+'+formatCoin(bonus)+' '+gameState.currentCoin);
     }
     gameState.temperature = Math.min(100, gameState.temperature + 2);
-    updateHeader();
-    renderRigViewer();
+    updateHeader(); renderRigViewer();
 }
 
 function handleCoolClick() {
-    initAudio();
-    haptic('light');
-    soundCool();
+    initAudio(); haptic('light'); soundCool();
     gameState.temperature = Math.max(35, gameState.temperature - 30);
-    updateHeader();
-    renderGpuSlots();
-    renderRigViewer();
+    updateHeader(); renderGpuSlots(); renderRigViewer();
 }
 
-function removeGpuSlot(index) {
-    initAudio();
-    haptic('medium');
-    soundClick();
-    gameState.gpuSlots.splice(index, 1);
-    saveGameToServer();
-    updateHeader();
-    renderGpuSlots();
-    renderRigViewer();
-    renderShop();
+function removeGpuSlot(idx) {
+    initAudio(); haptic('medium'); soundClick();
+    gameState.gpuSlots.splice(idx, 1);
+    saveGame(); updateHeader(); renderGpuSlots(); renderRigViewer(); renderShop();
 }
 
 function openSlotPicker(type) {
-    initAudio();
-    soundClick();
-    const modal = document.getElementById('slotPickerModal');
-    const list = document.getElementById('slotPickerList');
-    const title = document.getElementById('slotPickerTitle');
-    list.innerHTML = '';
-    
-    if (type === 'gpu') {
-        title.textContent = 'Выбери видеокарту';
-        const allGpus = [...NVIDIA_GPUS, ...AMD_GPUS];
-        allGpus.forEach(gpu => {
-            const canAfford = gameState.usd >= gpu.price;
-            const item = document.createElement('button');
-            item.className = 'picker-item' + (canAfford ? ' affordable' : '');
-            item.innerHTML = `
-                <div class="picker-item-icon">${gpu.icon}</div>
+    initAudio(); soundClick();
+    const m=document.getElementById('slotPickerModal'), l=document.getElementById('slotPickerList'), t=document.getElementById('slotPickerTitle');
+    l.innerHTML='';
+    if(type==='gpu') {
+        t.textContent='Выбери видеокарту';
+        [...NVIDIA_GPUS,...AMD_GPUS].forEach(g => {
+            const can=gameState.usd>=g.price;
+            const it=document.createElement('button');
+            it.className='picker-item'+(can?' affordable':'');
+            it.innerHTML=`
+                <div class="picker-item-icon">${g.icon}</div>
                 <div class="picker-item-info">
-                    <div class="picker-item-brand">${gpu.brand}</div>
-                    <div class="picker-item-name">${gpu.name}</div>
-                    <div class="picker-item-stats">⚡ ${gpu.hashrate} MH/s · 🌡️ ${gpu.heat}° · 🔌 ${gpu.power}W</div>
+                    <div class="picker-item-brand">${g.brand}</div><div class="picker-item-name">${g.name}</div>
+                    <div class="picker-item-stats">⚡ ${g.hashrate} MH/s · 🌡️ ${g.heat}° · 🔌 ${g.power}W</div>
                 </div>
-                <div class="picker-item-price ${canAfford ? '' : 'expensive'}">${formatMoney(gpu.price)}</div>
+                <div class="picker-item-price ${can?'':'expensive'}">${formatMoney(g.price)}</div>
             `;
-            item.addEventListener('click', () => {
-                if (canAfford) {
-                    buyGpu(gpu.id);
-                    closeSlotPicker();
-                } else {
-                    haptic('error');
-                    soundError();
-                }
-            });
-            list.appendChild(item);
+            it.onclick = () => { if(can){buyGpu(g.id);closeSlotPicker();} else {haptic('error');soundError();} };
+            l.appendChild(it);
         });
     }
-    modal.classList.add('active');
+    m.classList.add('active');
 }
+function closeSlotPicker() { document.getElementById('slotPickerModal').classList.remove('active'); }
 
-function closeSlotPicker() {
-    document.getElementById('slotPickerModal').classList.remove('active');
-}
-
-function buyGpu(gpuId, e) {
+function buyGpu(id, e) {
     initAudio();
-    const allGpus = [...NVIDIA_GPUS, ...AMD_GPUS];
-    const gpu = allGpus.find(g => g.id === gpuId);
-    if (!gpu) return;
-    if (gameState.usd < gpu.price) {
-        haptic('error'); soundError();
-        if (e) showFloatingNumber(e.target.getBoundingClientRect().left, e.target.getBoundingClientRect().top, 'Не хватает $!', true);
-        return;
-    }
-    if (gameState.gpuSlots.length >= gameState.maxGpuSlots) {
-        haptic('error'); soundError();
-        alert('Нет свободных слотов! Купи расширение или удали старую карту.');
-        return;
-    }
-    gameState.usd -= gpu.price;
-    gameState.gpuSlots.push(gpuId);
-    haptic('success'); soundBuy();
-    if (e) showFloatingNumber(e.target.getBoundingClientRect().left, e.target.getBoundingClientRect().top, '-' + formatMoney(gpu.price), true);
-    saveGameToServer();
-    updateHeader(); renderGpuSlots(); renderRigViewer(); renderShop();
+    const g=[...NVIDIA_GPUS,...AMD_GPUS].find(x=>x.id===id); if(!g) return;
+    if(gameState.usd<g.price) { haptic('error');soundError(); if(e)showFloatingNumber(e.target.getBoundingClientRect().left,e.target.getBoundingClientRect().top,'Не хватает $!',true); return; }
+    if(gameState.gpuSlots.length>=gameState.maxGpuSlots) { haptic('error');soundError(); alert('Нет слотов! Купи расширение.'); return; }
+    gameState.usd-=g.price; gameState.gpuSlots.push(id);
+    haptic('success');soundBuy();
+    if(e) showFloatingNumber(e.target.getBoundingClientRect().left,e.target.getBoundingClientRect().top,'-'+formatMoney(g.price),true);
+    saveGame(); updateHeader(); renderGpuSlots(); renderRigViewer(); renderShop();
 }
 
-function buyPsu(psuId, e) {
+function buyPsu(id, e) {
     initAudio();
-    const psu = PSU_CATALOG.find(p => p.id === psuId);
-    if (!psu || gameState.psu === psuId) return;
-    if (gameState.usd < psu.price) { haptic('error'); soundError(); return; }
-    gameState.usd -= psu.price;
-    gameState.psu = psuId;
-    haptic('success'); soundBuy();
-    if (e) showFloatingNumber(e.target.getBoundingClientRect().left, e.target.getBoundingClientRect().top, '-' + formatMoney(psu.price), true);
-    saveGameToServer(); updateHeader(); renderRigViewer(); renderShop();
+    const p=PSU_CATALOG.find(x=>x.id===id); if(!p||gameState.psu===id) return;
+    if(gameState.usd<p.price) { haptic('error');soundError(); return; }
+    gameState.usd-=p.price; gameState.psu=id;
+    haptic('success');soundBuy();
+    if(e) showFloatingNumber(e.target.getBoundingClientRect().left,e.target.getBoundingClientRect().top,'-'+formatMoney(p.price),true);
+    saveGame(); updateHeader(); renderRigViewer(); renderShop();
 }
 
-function buyCooler(coolerId, e) {
+function buyCooler(id, e) {
     initAudio();
-    const cooler = COOLER_CATALOG.find(c => c.id === coolerId);
-    if (!cooler || gameState.cooler === coolerId) return;
-    if (gameState.usd < cooler.price) { haptic('error'); soundError(); return; }
-    gameState.usd -= cooler.price;
-    gameState.cooler = coolerId;
-    haptic('success'); soundBuy();
-    if (e) showFloatingNumber(e.target.getBoundingClientRect().left, e.target.getBoundingClientRect().top, '-' + formatMoney(cooler.price), true);
-    saveGameToServer(); updateHeader(); renderRigViewer(); renderShop();
+    const c=COOLER_CATALOG.find(x=>x.id===id); if(!c||gameState.cooler===id) return;
+    if(gameState.usd<c.price) { haptic('error');soundError(); return; }
+    gameState.usd-=c.price; gameState.cooler=id;
+    haptic('success');soundBuy();
+    if(e) showFloatingNumber(e.target.getBoundingClientRect().left,e.target.getBoundingClientRect().top,'-'+formatMoney(c.price),true);
+    saveGame(); updateHeader(); renderRigViewer(); renderShop();
 }
 
-function buyRig(rigId, e) {
+function buyUpgrade(id, e) {
     initAudio();
-    const rig = RIG_CATALOG.find(r => r.id === rigId);
-    if (!rig) return;
-    if (gameState.usd < rig.price) { haptic('error'); soundError(); return; }
-    if (gameState.maxGpuSlots < rig.gpus.length) {
-        haptic('error'); soundError();
-        alert(`Нужно ${rig.gpus.length} слотов! У тебя только ${gameState.maxGpuSlots}.`);
-        return;
-    }
-    gameState.usd -= rig.price;
-    gameState.gpuSlots = [...rig.gpus];
-    gameState.psu = rig.psu;
-    gameState.cooler = rig.cooler;
-    haptic('success'); soundSuccess();
-    if (e) showFloatingNumber(e.target.getBoundingClientRect().left, e.target.getBoundingClientRect().top, '-' + formatMoney(rig.price), true);
-    saveGameToServer(); updateHeader(); renderGpuSlots(); renderRigViewer(); renderShop();
+    const u=UPGRADE_CATALOG.find(x=>x.id===id); if(!u) return;
+    if(gameState.usd<u.price) { haptic('error');soundError(); return; }
+    gameState.usd-=u.price;
+    if(u.effect==='add_slot') gameState.maxGpuSlots+=u.value;
+    haptic('success');soundBuy();
+    if(e) showFloatingNumber(e.target.getBoundingClientRect().left,e.target.getBoundingClientRect().top,'-'+formatMoney(u.price),true);
+    saveGame(); updateHeader(); renderGpuSlots(); renderShop();
 }
 
-function buyUpgrade(upgradeId, e) {
-    initAudio();
-    const upgrade = UPGRADE_CATALOG.find(u => u.id === upgradeId);
-    if (!upgrade) return;
-    if (gameState.usd < upgrade.price) { haptic('error'); soundError(); return; }
-    gameState.usd -= upgrade.price;
-    if (upgrade.effect === 'add_slot') gameState.maxGpuSlots += upgrade.value;
-    haptic('success'); soundBuy();
-    if (e) showFloatingNumber(e.target.getBoundingClientRect().left, e.target.getBoundingClientRect().top, '-' + formatMoney(upgrade.price), true);
-    saveGameToServer(); updateHeader(); renderGpuSlots(); renderShop();
-}
-
-function switchCoin(coinKey) {
-    initAudio(); haptic('light'); soundClick();
-    gameState.currentCoin = coinKey;
-    renderExchange(); updateHeader();
-}
+function switchCoin(k) { initAudio();haptic('light');soundClick(); gameState.currentCoin=k; renderExchange();updateHeader(); }
 
 function sellAll() {
     initAudio();
-    const coinAmount = gameState.coins[gameState.currentCoin];
-    if (coinAmount <= 0) { haptic('error'); soundError(); return; }
-    const price = gameState.coinPrices[gameState.currentCoin];
-    const earned = coinAmount * price;
-    gameState.usd += earned;
-    gameState.totalEarned += earned;
-    gameState.coins[gameState.currentCoin] = 0;
-    haptic('success'); soundSuccess();
-    saveGameToServer(); updateHeader(); renderExchange();
+    const am=gameState.coins[gameState.currentCoin];
+    if(am<=0) { haptic('error');soundError(); return; }
+    const pr=gameState.coinPrices[gameState.currentCoin]; const earned=am*pr;
+    gameState.usd+=earned; gameState.totalEarned+=earned; gameState.coins[gameState.currentCoin]=0;
+    haptic('success');soundSuccess(); saveGame(); updateHeader(); renderExchange();
 }
 
 function updateCoinPrices() {
-    Object.keys(COIN_CATALOG).forEach(coinKey => {
-        const coin = COIN_CATALOG[coinKey];
-        const currentPrice = gameState.coinPrices[coinKey];
-        const change = (Math.random() - 0.5) * 2 * coin.volatility;
-        gameState.coinPrices[coinKey] = Math.max(coin.basePrice * 0.5, currentPrice * (1 + change));
-        if (!gameState.priceHistory[coinKey]) gameState.priceHistory[coinKey] = [];
-        gameState.priceHistory[coinKey].push(gameState.coinPrices[coinKey]);
-        if (gameState.priceHistory[coinKey].length > 30) gameState.priceHistory[coinKey].shift();
+    Object.keys(COIN_CATALOG).forEach(k => {
+        const cn=COIN_CATALOG[k]; const cur=gameState.coinPrices[k];
+        const ch=(Math.random()-0.5)*2*cn.volatility;
+        gameState.coinPrices[k]=Math.max(cn.basePrice*0.5, cur*(1+ch));
+        if(!gameState.priceHistory[k]) gameState.priceHistory[k]=[];
+        gameState.priceHistory[k].push(gameState.coinPrices[k]);
+        if(gameState.priceHistory[k].length>30) gameState.priceHistory[k].shift();
     });
     renderExchange();
 }
 
-// ============================================
-// ИГРОВОЙ ЦИКЛ
-// ============================================
-let lastTick = Date.now();
+// === ЦИКЛ ===
+let lastTick=Date.now();
 function gameTick() {
-    const now = Date.now();
-    const delta = (now - lastTick) / 1000;
-    lastTick = now;
-    const hashrate = calculateHashrate();
-    if (hashrate > 0) gameState.coins[gameState.currentCoin] += hashrate * delta;
+    const now=Date.now(); const delta=(now-lastTick)/1000; lastTick=now;
+    const hr=calculateHashrate();
+    if(hr>0) gameState.coins[gameState.currentCoin]+=hr*delta;
     
-    const heat = calculateHeat();
-    gameState.temperature += heat * delta * 0.1;
-    gameState.temperature -= 0.5 * delta;
-    gameState.temperature = Math.max(35, Math.min(100, gameState.temperature));
+    const heat=calculateHeat();
+    gameState.temperature+=heat*delta*0.1;
+    gameState.temperature-=0.5*delta;
+    gameState.temperature=Math.max(35,Math.min(100,gameState.temperature));
     
-    gameState.playTime += delta;
-    updateHeader();
-    updateMiningAnimation();
+    gameState.playTime+=delta;
+    updateHeader(); updateMiningAnimation();
 }
 
-// ============================================
-// ИНИЦИАЛИЗАЦИЯ
-// ============================================
-async function init() {
-    // 1. Загружаем данные с сервера
-    await loadGameFromServer();
-    
-    // 2. Инициализируем историю цен
-    Object.keys(COIN_CATALOG).forEach(coinKey => {
-        if (!gameState.priceHistory[coinKey] || gameState.priceHistory[coinKey].length === 0) {
-            gameState.priceHistory[coinKey] = [gameState.coinPrices[coinKey]];
-        }
+// === ИНИЦИАЛИЗАЦИЯ ===
+function init() {
+    loadGame();
+    Object.keys(COIN_CATALOG).forEach(k => {
+        if(!gameState.priceHistory[k]||gameState.priceHistory[k].length===0) gameState.priceHistory[k]=[gameState.coinPrices[k]];
     });
+    if(!gameState.settings.animations) document.body.classList.add('no-animations');
     
-    if (!gameState.settings.animations) document.body.classList.add('no-animations');
+    updateHeader(); renderGpuSlots(); renderRigViewer();
     
-    updateHeader();
-    renderGpuSlots();
-    renderRigViewer();
+    document.getElementById('mineBtn').onclick = handleMineClick;
+    document.getElementById('coolBtn').onclick = handleCoolClick;
+    document.getElementById('sellBtn').onclick = sellAll;
     
-    // Привязка кнопок
-    document.getElementById('mineBtn').addEventListener('click', handleMineClick);
-    document.getElementById('coolBtn').addEventListener('click', handleCoolClick);
-    document.getElementById('sellBtn').addEventListener('click', sellAll);
-    
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            initAudio(); haptic('light'); soundClick();
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-            document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-            btn.classList.add('active');
-            
-            const tab = btn.dataset.tab;
-            if (tab === 'farm') { renderGpuSlots(); renderRigViewer(); }
-            else if (tab === 'shop') renderShop();
-            else if (tab === 'exchange') renderExchange();
-            else if (tab === 'settings') renderSettings();
-        });
+    document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
+        initAudio(); haptic('light'); soundClick();
+        document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
+        document.getElementById('tab-'+b.dataset.tab).classList.add('active');
+        b.classList.add('active');
+        const tab=b.dataset.tab;
+        if(tab==='farm'){renderGpuSlots();renderRigViewer();}
+        else if(tab==='shop') renderShop();
+        else if(tab==='exchange') renderExchange();
+        else if(tab==='settings') renderSettings();
     });
     
-    // Настройки
-    document.getElementById('toggleAnimations').addEventListener('change', (e) => {
-        gameState.settings.animations = e.target.checked;
-        document.body.classList.toggle('no-animations', !e.target.checked);
-        haptic('light'); soundClick(); saveGameToServer();
-    });
-    document.getElementById('toggleVibration').addEventListener('change', (e) => {
-        gameState.settings.vibration = e.target.checked;
-        haptic('light'); soundClick(); saveGameToServer();
-    });
-    document.getElementById('toggleSound').addEventListener('change', (e) => {
-        gameState.settings.sound = e.target.checked;
-        if (e.target.checked) { initAudio(); soundClick(); }
-        haptic('light'); saveGameToServer();
-    });
+    document.getElementById('toggleAnimations').onchange = (e) => { gameState.settings.animations=e.target.checked; document.body.classList.toggle('no-animations',!e.target.checked); haptic('light');soundClick();saveGame(); };
+    document.getElementById('toggleVibration').onchange = (e) => { gameState.settings.vibration=e.target.checked; haptic('light');soundClick();saveGame(); };
+    document.getElementById('toggleSound').onchange = (e) => { gameState.settings.sound=e.target.checked; if(e.target.checked){initAudio();soundClick();} haptic('light');saveGame(); };
     
-    // Модалки
-    document.getElementById('slotPickerCancel').addEventListener('click', () => { closeSlotPicker(); haptic('light'); soundClick(); });
-    document.getElementById('resetBtn').addEventListener('click', () => {
-        document.getElementById('resetModal').classList.add('active');
-        haptic('medium'); soundClick();
-    });
-    document.getElementById('resetCancelBtn').addEventListener('click', () => {
-        document.getElementById('resetModal').classList.remove('active');
-        haptic('light'); soundClick();
-    });
-    document.getElementById('resetConfirmBtn').addEventListener('click', () => {
-        haptic('success'); soundSuccess(); resetGame();
-    });
-    document.getElementById('offlineClaimBtn').addEventListener('click', () => {
-        document.getElementById('offlineModal').classList.remove('active');
-        haptic('success'); soundSuccess(); updateHeader();
-    });
+    document.getElementById('slotPickerCancel').onclick = () => { closeSlotPicker();haptic('light');soundClick(); };
+    document.getElementById('resetBtn').onclick = () => { document.getElementById('resetModal').classList.add('active');haptic('medium');soundClick(); };
+    document.getElementById('resetCancelBtn').onclick = () => { document.getElementById('resetModal').classList.remove('active');haptic('light');soundClick(); };
+    document.getElementById('resetConfirmBtn').onclick = () => { haptic('success');soundSuccess();resetGame(); };
+    document.getElementById('offlineClaimBtn').onclick = () => { document.getElementById('offlineModal').classList.remove('active');haptic('success');soundSuccess();updateHeader(); };
     
-    // Таймеры
     setInterval(gameTick, 1000);
     setInterval(updateCoinPrices, 10000);
-    setInterval(saveGameToServer, 5000); // Сохранение на сервер каждые 5 сек
-    window.addEventListener('beforeunload', saveGameToServer);
-    
-    console.log('🚀 Майнинг Ферма v2 Online запущена!');
+    setInterval(saveGame, 5000);
+    window.addEventListener('beforeunload', saveGame);
+    console.log('🚀 Майнинг Ферма Hardcore Local запущена!');
 }
 
 init();
