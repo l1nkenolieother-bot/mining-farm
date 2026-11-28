@@ -29,7 +29,7 @@
                     <div class="stat-value" id="hashrate">0 MH/s</div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-label">🌡️ Температура</div>
+                    <div class="stat-label">🌡️ Темп.</div>
                     <div class="stat-value temp-value" id="tempValue">35°C</div>
                 </div>
             </div>
@@ -41,15 +41,30 @@
         <!-- ОСНОВНОЙ КОНТЕНТ -->
         <main class="main-content">
             
-            <!-- ФЕРМА -->
+            <!-- ВКЛАДКА: ФЕРМА -->
             <section class="tab-content active" id="tab-farm">
-                <div class="farm-slots" id="farmSlots">
-                    <div class="empty-slot">
-                        <div class="empty-slot-icon">🔲</div>
-                        <div class="empty-slot-text">Пустой слот</div>
+                
+                <!-- Анимация майнинга (летящие хеши) -->
+                <div class="mining-animation" id="miningAnimation">
+                    <div class="mining-label">⛏️ МАЙНИНГ АКТИВЕН</div>
+                    <div class="hash-stream" id="hashStream"></div>
+                </div>
+
+                <!-- Просмотр текущего майнера -->
+                <div class="rig-viewer">
+                    <h3 class="rig-title">🖥️ ТВОЙ МАЙНЕР</h3>
+                    <div class="rig-components" id="rigComponents">
+                        <!-- Заполняется JS -->
                     </div>
                 </div>
 
+                <!-- Слоты видеокарт с кнопками +/- -->
+                <div class="gpu-slots-section">
+                    <h3 class="section-title">🎰 Слоты видеокарт (<span id="gpuSlotCount">0</span>/<span id="gpuSlotMax">3</span>)</h3>
+                    <div class="gpu-slots" id="gpuSlots"></div>
+                </div>
+
+                <!-- Кнопка разгона -->
                 <button class="mine-button" id="mineBtn">
                     <div class="mine-button-inner">
                         <div class="mine-icon">⛏️</div>
@@ -64,16 +79,28 @@
                 </button>
             </section>
 
-            <!-- МАГАЗИН -->
+            <!-- ВКЛАДКА: МАГАЗИН -->
             <section class="tab-content" id="tab-shop">
-                <h2 class="section-title">🖥️ Видеокарты</h2>
-                <div class="shop-list" id="gpuShop"></div>
+                <h2 class="section-title">🖥️ Видеокарты NVIDIA</h2>
+                <div class="shop-list" id="nvidiaShop"></div>
+
+                <h2 class="section-title">🔴 Видеокарты AMD</h2>
+                <div class="shop-list" id="amdShop"></div>
+
+                <h2 class="section-title">🔌 Блоки питания</h2>
+                <div class="shop-list" id="psuShop"></div>
+
+                <h2 class="section-title">❄️ Кулеры и СЖО</h2>
+                <div class="shop-list" id="coolerShop"></div>
+
+                <h2 class="section-title">📦 Готовые риги</h2>
+                <div class="shop-list" id="rigShop"></div>
 
                 <h2 class="section-title">🔧 Улучшения</h2>
                 <div class="shop-list" id="upgradeShop"></div>
             </section>
 
-            <!-- БИРЖА -->
+            <!-- ВКЛАДКА: БИРЖА -->
             <section class="tab-content" id="tab-exchange">
                 <h2 class="section-title">💱 Выбор монеты</h2>
                 <div class="coin-selector" id="coinSelector"></div>
@@ -99,7 +126,7 @@
                 </div>
             </section>
 
-            <!-- НАСТРОЙКИ -->
+            <!-- ВКЛАДКА: НАСТРОЙКИ -->
             <section class="tab-content" id="tab-settings">
                 <h2 class="section-title">⚙️ Настройки</h2>
                 
@@ -114,7 +141,6 @@
                             <span class="toggle-slider"></span>
                         </label>
                     </div>
-                    
                     <div class="setting-row">
                         <div class="setting-info">
                             <div class="setting-name">📳 Вибрация</div>
@@ -125,7 +151,6 @@
                             <span class="toggle-slider"></span>
                         </label>
                     </div>
-
                     <div class="setting-row">
                         <div class="setting-info">
                             <div class="setting-name">🔊 Звуки</div>
@@ -140,22 +165,10 @@
 
                 <h2 class="section-title">📊 Статистика</h2>
                 <div class="stats-card">
-                    <div class="stat-row">
-                        <span>💰 Всего заработано:</span>
-                        <span id="statTotalEarned">$0.00</span>
-                    </div>
-                    <div class="stat-row">
-                        <span>👆 Всего кликов:</span>
-                        <span id="statTotalClicks">0</span>
-                    </div>
-                    <div class="stat-row">
-                        <span>⏱️ Время в игре:</span>
-                        <span id="statPlayTime">0ч 0м</span>
-                    </div>
-                    <div class="stat-row">
-                        <span>🖥️ Видеокарт:</span>
-                        <span id="statGpuCount">0</span>
-                    </div>
+                    <div class="stat-row"><span>💰 Всего заработано:</span><span id="statTotalEarned">$0.00</span></div>
+                    <div class="stat-row"><span>👆 Всего кликов:</span><span id="statTotalClicks">0</span></div>
+                    <div class="stat-row"><span>⏱️ Время в игре:</span><span id="statPlayTime">0ч 0м</span></div>
+                    <div class="stat-row"><span>🖥️ Видеокарт:</span><span id="statGpuCount">0</span></div>
                 </div>
 
                 <button class="reset-button" id="resetBtn">🗑️ СБРОСИТЬ ПРОГРЕСС</button>
@@ -165,25 +178,22 @@
 
         <!-- ТАБ-БАР -->
         <nav class="tab-bar">
-            <button class="tab-btn active" data-tab="farm">
-                <div class="tab-icon">🏭</div>
-                <div class="tab-label">Ферма</div>
-            </button>
-            <button class="tab-btn" data-tab="shop">
-                <div class="tab-icon">🛒</div>
-                <div class="tab-label">Магазин</div>
-            </button>
-            <button class="tab-btn" data-tab="exchange">
-                <div class="tab-icon">📈</div>
-                <div class="tab-label">Биржа</div>
-            </button>
-            <button class="tab-btn" data-tab="settings">
-                <div class="tab-icon">⚙️</div>
-                <div class="tab-label">Настройки</div>
-            </button>
+            <button class="tab-btn active" data-tab="farm"><div class="tab-icon">🏭</div><div class="tab-label">Ферма</div></button>
+            <button class="tab-btn" data-tab="shop"><div class="tab-icon">🛒</div><div class="tab-label">Магазин</div></button>
+            <button class="tab-btn" data-tab="exchange"><div class="tab-icon">📈</div><div class="tab-label">Биржа</div></button>
+            <button class="tab-btn" data-tab="settings"><div class="tab-icon">⚙️</div><div class="tab-label">Настройки</div></button>
         </nav>
 
-        <!-- МОДАЛКИ -->
+        <!-- МОДАЛКА: ВЫБОР КОМПОНЕНТА ДЛЯ СЛОТА -->
+        <div class="modal-overlay" id="slotPickerModal">
+            <div class="modal modal-large">
+                <h2 class="modal-title" id="slotPickerTitle">Выбери компонент</h2>
+                <div class="slot-picker-list" id="slotPickerList"></div>
+                <button class="modal-btn cancel" id="slotPickerCancel">ОТМЕНА</button>
+            </div>
+        </div>
+
+        <!-- МОДАЛКА: ОФФЛАЙН-ДОХОД -->
         <div class="modal-overlay" id="offlineModal">
             <div class="modal">
                 <div class="modal-icon">🌙</div>
@@ -198,6 +208,7 @@
             </div>
         </div>
 
+        <!-- МОДАЛКА: СБРОС -->
         <div class="modal-overlay" id="resetModal">
             <div class="modal">
                 <div class="modal-icon">⚠️</div>
@@ -214,5 +225,8 @@
     </div>
 
     <script src="script.js"></script>
+    <audio id="bgMusic" loop preload="auto">
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c91e3327.mp3?filename=cyberpunk-city-114778.mp3" type="audio/mpeg">
+</audio>
 </body>
 </html>
