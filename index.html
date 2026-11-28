@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Майнинг Ферма</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⛏️ МОЯ ФЕРМА</h1>
+            <div class="balance">
+                <span class="coin">💰</span>
+                <span id="balance">0</span>
+            </div>
+        </header>
+
+        <main>
+            <div class="farm-visual">
+                <div class="mining-rig">
+                    <div class="gpu">🖥️</div>
+                    <div class="gpu">🖥️</div>
+                    <div class="gpu">🖥️</div>
+                </div>
+                <div class="hashrate">
+                    <span>⚡</span>
+                    <span id="hashrate">0</span> H/s
+                </div>
+            </div>
+
+            <button id="mineBtn" class="mine-button">
+                МАЙНИТЬ
+            </button>
+
+            <div class="upgrades">
+                <h3>🔧 Улучшения</h3>
+                <button class="upgrade-btn" data-cost="100">
+                    <span>🖥️ Новая видеокарта</span>
+                    <span class="cost">💰 100</span>
+                </button>
+                <button class="upgrade-btn" data-cost="500">
+                    <span>⚡ Разгон системы</span>
+                    <span class="cost">💰 500</span>
+                </button>
+                <button class="upgrade-btn" data-cost="2000">
+                    <span>🏭 Новая ферма</span>
+                    <span class="cost">💰 2000</span>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
