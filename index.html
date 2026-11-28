@@ -5,15 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0b0e14">
     <title>V3ntoy Mining Farm</title>
-    <!-- Подключение Telegram WebApp SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Главный контейнер приложения -->
     <div id="app">
         
-        <!-- ===== ШАПКА: баланс, хешрейт, температура ===== -->
+        <!-- ШАПКА -->
         <header class="header">
             <div class="header-row">
                 <div class="balance-box">
@@ -35,26 +33,23 @@
                     <div class="stat-value temp-value" id="tempValue">35°C</div>
                 </div>
             </div>
-            <!-- Шкала температуры -->
             <div class="temp-bar-container">
                 <div class="temp-bar-fill" id="tempBarFill"></div>
             </div>
         </header>
 
-        <!-- ===== ОСНОВНОЙ КОНТЕНТ: 4 вкладки ===== -->
+        <!-- ОСНОВНОЙ КОНТЕНТ -->
         <main class="main-content">
             
-            <!-- ВКЛАДКА 1: ФЕРМА -->
+            <!-- ФЕРМА -->
             <section class="tab-content active" id="tab-farm">
                 <div class="farm-slots" id="farmSlots">
-                    <!-- Слоты видеокарт генерируются через JS -->
                     <div class="empty-slot">
                         <div class="empty-slot-icon">🔲</div>
                         <div class="empty-slot-text">Пустой слот</div>
                     </div>
                 </div>
 
-                <!-- Кнопка разгона / клика -->
                 <button class="mine-button" id="mineBtn">
                     <div class="mine-button-inner">
                         <div class="mine-icon">⛏️</div>
@@ -63,32 +58,25 @@
                     </div>
                 </button>
 
-                <!-- Кнопка охлаждения -->
                 <button class="cool-button" id="coolBtn">
                     <span>❄️</span>
                     <span>ОХЛАДИТЬ</span>
                 </button>
             </section>
 
-            <!-- ВКЛАДКА 2: МАГАЗИН -->
+            <!-- МАГАЗИН -->
             <section class="tab-content" id="tab-shop">
                 <h2 class="section-title">🖥️ Видеокарты</h2>
-                <div class="shop-list" id="gpuShop">
-                    <!-- Генерируется через JS -->
-                </div>
+                <div class="shop-list" id="gpuShop"></div>
 
                 <h2 class="section-title">🔧 Улучшения</h2>
-                <div class="shop-list" id="upgradeShop">
-                    <!-- Генерируется через JS -->
-                </div>
+                <div class="shop-list" id="upgradeShop"></div>
             </section>
 
-            <!-- ВКЛАДКА 3: БИРЖА -->
+            <!-- БИРЖА -->
             <section class="tab-content" id="tab-exchange">
                 <h2 class="section-title">💱 Выбор монеты</h2>
-                <div class="coin-selector" id="coinSelector">
-                    <!-- Генерируется через JS -->
-                </div>
+                <div class="coin-selector" id="coinSelector"></div>
 
                 <div class="exchange-card">
                     <div class="exchange-header">
@@ -96,7 +84,6 @@
                         <div class="exchange-rate" id="exchangeRate">$0.00</div>
                         <div class="exchange-change" id="exchangeChange">0.00%</div>
                     </div>
-                    <!-- График курса -->
                     <canvas id="priceChart" class="price-chart"></canvas>
                     <div class="exchange-info">
                         <div class="exchange-info-row">
@@ -108,13 +95,11 @@
                             <span id="minedValue">$0.00</span>
                         </div>
                     </div>
-                    <button class="sell-button" id="sellBtn">
-                        💰 ПРОДАТЬ ВСЁ
-                    </button>
+                    <button class="sell-button" id="sellBtn">💰 ПРОДАТЬ ВСЁ</button>
                 </div>
             </section>
 
-            <!-- ВКЛАДКА 4: НАСТРОЙКИ -->
+            <!-- НАСТРОЙКИ -->
             <section class="tab-content" id="tab-settings">
                 <h2 class="section-title">⚙️ Настройки</h2>
                 
@@ -140,6 +125,17 @@
                             <span class="toggle-slider"></span>
                         </label>
                     </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-name">🔊 Звуки</div>
+                            <div class="setting-desc">Эффекты и клики</div>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" id="toggleSound" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
                 </div>
 
                 <h2 class="section-title">📊 Статистика</h2>
@@ -162,14 +158,12 @@
                     </div>
                 </div>
 
-                <button class="reset-button" id="resetBtn">
-                    🗑️ СБРОСИТЬ ПРОГРЕСС
-                </button>
+                <button class="reset-button" id="resetBtn">🗑️ СБРОСИТЬ ПРОГРЕСС</button>
             </section>
 
         </main>
 
-        <!-- ===== НИЖНЯЯ НАВИГАЦИЯ (ТАБ-БАР) ===== -->
+        <!-- ТАБ-БАР -->
         <nav class="tab-bar">
             <button class="tab-btn active" data-tab="farm">
                 <div class="tab-icon">🏭</div>
@@ -189,7 +183,7 @@
             </button>
         </nav>
 
-        <!-- ===== МОДАЛЬНОЕ ОКНО: ОФФЛАЙН-ДОХОД ===== -->
+        <!-- МОДАЛКИ -->
         <div class="modal-overlay" id="offlineModal">
             <div class="modal">
                 <div class="modal-icon">🌙</div>
@@ -204,7 +198,6 @@
             </div>
         </div>
 
-        <!-- ===== МОДАЛЬНОЕ ОКНО: ПОДТВЕРЖДЕНИЕ СБРОСА ===== -->
         <div class="modal-overlay" id="resetModal">
             <div class="modal">
                 <div class="modal-icon">⚠️</div>
@@ -217,7 +210,6 @@
             </div>
         </div>
 
-        <!-- Контейнер для плавающих цифр -->
         <div id="floatingNumbers"></div>
     </div>
 
